@@ -3,38 +3,43 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>محول HTML إلى APK</title>
+  <title>محول HTML إلى APK الاحترافي</title>
   <style>
-    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; padding: 15px; margin: 0; }
-    .box { max-width: 600px; margin: 15px auto; background: #1e293b; padding: 25px; border-radius: 14px; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; padding: 15px; margin: 0; }
+    .box { max-width: 620px; margin: 15px auto; background: #1e293b; padding: 25px; border-radius: 14px; box-shadow: 0 10px 25px rgba(0,0,0,0.4); }
     h2 { text-align: center; color: #38bdf8; margin-top: 0; }
-    label { display: block; margin-top: 15px; font-weight: bold; font-size: 14px; }
-    input, select { width: 100%; padding: 11px; margin-top: 6px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; box-sizing: border-box; }
-    .perms { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
-    .perms label { margin: 0; font-weight: normal; background: #0f172a; padding: 10px; border-radius: 8px; display: flex; align-items: center; gap: 8px; }
+    label { display: block; margin-top: 15px; font-weight: bold; font-size: 14px; color: #e2e8f0; }
+    input, select { width: 100%; padding: 11px; margin-top: 6px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; box-sizing: border-box; font-size: 15px; }
+    .perms { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; margin-top: 10px; }
+    .perms label { margin: 0; font-weight: normal; background: #0f172a; padding: 10px; border-radius: 8px; display: flex; align-items: center; gap: 8px; cursor: pointer; border: 1px solid #334155; }
     .perms input { width: auto; margin: 0; }
-    button { width: 100%; padding: 15px; margin-top: 22px; background: #2563eb; color: #fff; border: none; border-radius: 8px; font-size: 17px; font-weight: bold; cursor: pointer; }
-    button:disabled { background: #475569; }
-    #msg { margin-top: 20px; text-align: center; font-weight: bold; }
-    .dl-btn { display: inline-block; margin-top: 12px; padding: 14px 28px; background: #16a34a; color: #fff; text-decoration: none; border-radius: 8px; }
+    button { width: 100%; padding: 15px; margin-top: 22px; background: #2563eb; color: #fff; border: none; border-radius: 8px; font-size: 17px; font-weight: bold; cursor: pointer; transition: 0.2s; }
+    button:hover { background: #1d4ed8; }
+    button:disabled { background: #475569; cursor: not-allowed; }
+    #msg { margin-top: 20px; text-align: center; font-weight: bold; line-height: 1.6; }
+    .dl-btn { display: inline-block; margin-top: 12px; padding: 14px 28px; background: #16a34a; color: #fff; text-decoration: none; border-radius: 8px; font-size: 16px; }
+    .token-box { background: #0f172a; padding: 12px; border-radius: 8px; border: 1px dashed #38bdf8; margin-bottom: 15px; }
   </style>
 </head>
 <body>
 
 <div class="box">
-  <h2>محول HTML إلى تطبيق APK</h2>
+  <h2>محول HTML إلى تطبيق APK موقّع</h2>
   <form id="form">
-    <label style="color:#38bdf8;">مفتاح الربط (Token):</label>
-    <input type="password" id="ghToken" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" required>
+    
+    <div class="token-box">
+      <label style="margin-top:0; color:#38bdf8;">مفتاح الربط (GitHub Token - يُحفظ تلقائياً):</label>
+      <input type="password" id="ghToken" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" required>
+    </div>
 
-    <label>1. اختر ملف HTML:</label>
+    <label>1. اختر ملف HTML الخاص بك:</label>
     <input type="file" id="htmlFile" accept=".html" required>
 
     <label>2. اختر أيقونة التطبيق (PNG):</label>
     <input type="file" id="iconFile" accept="image/png" required>
 
     <label>3. اسم التطبيق:</label>
-    <input type="text" id="appName" placeholder="تطبيقي" required>
+    <input type="text" id="appName" placeholder="مثال: تطبيقي" required>
 
     <label>4. معرف الحزمة (Package Name):</label>
     <input type="text" id="pkgName" value="com.mohamed.webapp" required>
@@ -45,15 +50,15 @@
     <label>6. اتجاه الشاشة:</label>
     <select id="orientation">
       <option value="portrait">عمودية فقط (رأسية - لا تسمح بالتدوير)</option>
-      <option value="landscape">أفقية فقط</option>
+      <option value="landscape">أفقية فقط (Landscape)</option>
       <option value="unspecified">تلقائي (يسمح بالتدوير)</option>
     </select>
 
-    <label style="display:flex; align-items:center; gap:8px;">
-      <input type="checkbox" id="notif" style="width:auto;" checked> تفعيل الإشعارات
+    <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+      <input type="checkbox" id="notif" style="width:auto;" checked> تفعيل الإشعارات (Notifications)
     </label>
 
-    <label>7. الأذونات:</label>
+    <label>7. الأذونات المطلوبة للتطبيق:</label>
     <div class="perms">
       <label><input type="checkbox" value="android.permission.INTERNET" checked> الإنترنت</label>
       <label><input type="checkbox" value="android.permission.CAMERA"> الكاميرا</label>
@@ -61,9 +66,11 @@
       <label><input type="checkbox" value="android.permission.READ_EXTERNAL_STORAGE"> قراءة الملفات</label>
       <label><input type="checkbox" value="android.permission.WRITE_EXTERNAL_STORAGE"> حفظ الملفات</label>
       <label><input type="checkbox" value="android.permission.ACCESS_FINE_LOCATION"> الموقع GPS</label>
+      <label><input type="checkbox" value="android.permission.VIBRATE"> الاهتزاز</label>
+      <label><input type="checkbox" value="android.permission.BLUETOOTH"> البلوتوث</label>
     </div>
 
-    <button type="submit" id="btn">إنشاء وتوقيع APK</button>
+    <button type="submit" id="btn">إنشاء وتوقيع ملف APK</button>
   </form>
   <div id="msg"></div>
 </div>
@@ -71,10 +78,12 @@
 <script>
   const USER = "mohamed17superspace-ui";
   const REPO = "apk-builder";
-  const API_BASE = ["https://", "api.", "github.com", USER, "/", REPO].join("");
+  const API_URL = "https://github.com" + USER + "/" + REPO;
   const tokenInput = document.getElementById('ghToken');
 
-  if (localStorage.getItem('gh_token')) tokenInput.value = localStorage.getItem('gh_token');
+  if (localStorage.getItem('gh_token')) {
+    tokenInput.value = localStorage.getItem('gh_token');
+  }
 
   const toBase64 = file => new Promise((res, rej) => {
     const r = new FileReader();
@@ -91,14 +100,14 @@
     const btn = document.getElementById('btn');
     const msg = document.getElementById('msg');
     btn.disabled = true;
-    msg.innerText = "⏳ جاري بدء بناء التطبيق...";
+    msg.innerText = "⏳ جاري رفع الملفات وبدء بناء وتوقيع APK...";
 
     try {
       const htmlB64 = await toBase64(document.getElementById('htmlFile').files[0]);
       const iconB64 = await toBase64(document.getElementById('iconFile').files[0]);
       const perms = Array.from(document.querySelectorAll('.perms input:checked')).map(c => c.value).join(',');
 
-      const res = await fetch(API_BASE + "/actions/workflows/build.yml/dispatches", {
+      const res = await fetch(API_URL + "/actions/workflows/build.yml/dispatches", {
         method: 'POST',
         headers: {
           'Authorization': 'Bearer ' + token,
@@ -120,7 +129,7 @@
         })
       });
 
-      if (!res.ok) throw new Error("تأكد من صحة مفتاح الربط (Token).");
+      if (!res.ok) throw new Error("فشل الاتصال، تأكد من صحة مفتاح الربط (Token).");
 
       await new Promise(r => setTimeout(r, 5000));
       checkBuildStatus(token);
@@ -137,9 +146,9 @@
 
     const interval = setInterval(async () => {
       attempts++;
-      msg.innerText = "⚙️ جاري تجهيز ملف APK... (" + (attempts * 5) + " ثانية)";
+      msg.innerText = "⚙️ جاري تجميع وتوقيع التطبيق على السحابة... (" + (attempts * 5) + " ثانية)";
 
-      const runsRes = await fetch(API_BASE + "/actions/runs?per_page=1", {
+      const runsRes = await fetch(API_URL + "/actions/runs?per_page=1", {
         headers: { 'Authorization': 'Bearer ' + token }
       });
       const runsData = await runsRes.json();
@@ -149,13 +158,14 @@
         clearInterval(interval);
         btn.disabled = false;
         if (latestRun.conclusion === "success") {
-          msg.innerHTML = '✅ تم إنشاء التطبيق بنجاح!<br><a class="dl-btn" href="' + latestRun.html_url + '#artifacts" target="_blank">⬇️ اضغط هنا لتحميل ملف APK</a>';
+          msg.innerHTML = '✅ تم بناء وتوقيع التطبيق بنجاح!<br><a class="dl-btn" href="' + latestRun.html_url + '#artifacts" target="_blank">⬇️ اضغط هنا لتحميل ملف APK الموقّع</a>';
         } else {
-          msg.innerText = "❌ حدث خطأ، جرب ملف HTML أصغر حجماً.";
+          msg.innerText = "❌ حدث خطأ أثناء البناء، تأكد من أن ملف HTML صغير (أقل من 45 كيلوبايت).";
         }
       }
     }, 5000);
   }
 </script>
+
 </body>
 </html>
