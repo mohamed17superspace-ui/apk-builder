@@ -1,0 +1,90 @@
+name: Build Signed APK
+on:
+  workflow_dispatch:
+    inputs:
+      app_name: { required: true }
+      package_name: { required: true }
+      version_name: { required: true }
+      orientation: { required: true }
+      notifications: { required: true }
+      permissions: { required: true }
+      html_base64: { required: true }
+      icon_base64: { required: true }
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+
+      - name: Generate Android Project & Build APK
+        run: |
+          mkdir -p app/src/main/assets app/src/main/res/mipmap-xxxhdpi app/src/main/res/values app/src/main/java/com/app
+          echo "${{ github.event.inputs.html_base64 }}" | base64 -d > app/src/main/assets/index.html
+          echo "${{ github.event.inputs.icon_base64 }}" | base64 -d > app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+
+          keytool -genkey -v -keystore release.jks -keyalg RSA -keysize 2048 -validity 10000 -alias key0 -storepass 123456 -keypass 123456 -dname "CN=App,O=Dev,C=EG"
+
+          PERMS=""
+          for p in $(echo "${{ github.event.inputs.permissions }}" | tr "," " "); do
+            PERMS="$PERMS <uses-permission android:name=\"$p\"/>"
+          done
+          if [ "${{ github.event.inputs.notifications }}" == "true" ]; then
+            PERMS="$PERMS <uses-permission android:name=\"android.permission.POST_NOTIFICATIONS\"/>"
+          fi
+
+          cat <<EOF > app/src/main/AndroidManifest.xml
+          <manifest xmlns:android="http://android.com" package="${{ github.event.inputs.package_name }}">
+            $PERMS
+            <application android:label="${{ github.event.inputs.app_name }}" android:icon="@mipmap/ic_launcher" android:usesCleartextTraffic="true">
+              <activity android:name="com.app.MainActivity" android:exported="true" android:screenOrientation="${{ github.event.inputs.orientation }}">
+                <intent-filter>
+                  <action android:name="android.intent.action.MAIN"/>
+                  <category android:name="android.intent.category.LAUNCHER"/>
+                </intent-filter>
+              </activity>
+            </application>
+          </manifest>
+          EOF
+
+          cat <<EOF > app/src/main/java/com/app/MainActivity.java
+          package com.app;
+          import android.app.Activity;
+          import android.os.Bundle;
+          import android.webkit.*;
+          public class MainActivity extends Activity {
+            @Override protected void onCreate(Bundle b) {
+              super.onCreate(b);
+              WebView w = new WebView(this);
+              w.getSettings().setJavaScriptEnabled(true);
+              w.getSettings().setDomStorageEnabled(true);
+              w.setWebChromeClient(new WebChromeClient() {
+                @Override public void onPermissionRequest(PermissionRequest r) { r.grant(r.getResources()); }
+              });
+              w.setWebViewClient(new WebViewClient());
+              w.loadUrl("file:///android_asset/index.html");
+              setContentView(w);
+            }
+          }
+          EOF
+
+          ANDROID_JAR=$(find $ANDROID_HOME/platforms -name "android.jar" | head -n 1)
+          BUILD_TOOLS=$(find $ANDROID_HOME/build-tools -maxdepth 1 | tail -n 1)
+          
+          $BUILD_TOOLS/aapt package -f -m -J app/src/main/java -M app/src/main/AndroidManifest.xml -S app/src/main/res -A app/src/main/assets -I $ANDROID_JAR -F unsigned.apk
+          javac -source 1.8 -target 1.8 -classpath $ANDROID_JAR -d obj app/src/main/java/com/app/*.java
+          $BUILD_TOOLS/d8 --output . obj/com/app/*.class
+          zip -uj unsigned.apk classes.dex
+          $BUILD_TOOLS/zipalign -f 4 unsigned.apk aligned.apk
+          $BUILD_TOOLS/apksigner sign --ks release.jks --ks-pass pass:123456 --out app-signed.apk aligned.apk
+
+      - name: Upload Signed APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: signed-apk
+          path: app-signed.apk
